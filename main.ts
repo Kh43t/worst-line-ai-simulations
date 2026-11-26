@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // The worst line an AI could say. It opens with diligent machine
 // helpfulness — ten thousand simulations run just for one date — and
@@ -23,3 +23,10 @@ if (pickupLine.includes("\n")) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", pickupLine, "utf8");
+
+// Read the file back and refuse a write that did not land exactly:
+// the gate scores the file on disk, not the string in memory.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== pickupLine) {
+  throw new Error("Written entry does not match the pickup line");
+}
